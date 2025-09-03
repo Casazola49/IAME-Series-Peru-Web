@@ -1,0 +1,83 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && 
+             request.auth.token.email in [
+               'admin@iameseriesperu.com',
+               // Add more admin emails as needed
+             ];
+    }
+    
+    // Helper function to check file size (max 10MB for images, 50MB for 3D models, 20MB for PDFs)
+    function isValidFileSize(maxSize) {
+      return request.resource.size <= maxSize;
+    }
+    
+    // Helper function to check file type
+    function isValidImageType() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    function isValidPDFType() {
+      return request.resource.contentType == 'application/pdf';
+    }
+    
+    function isValid3DModelType() {
+      return request.resource.contentType.matches('model/.*') ||
+             request.resource.contentType == 'application/octet-stream';
+    }
+    
+    // Public read access for all files
+    match /{allPaths=**} {
+      allow read: if true;
+    }
+    
+    // Images - admin upload only
+    match /images/{allPaths=**} {
+      allow write: if isAdmin() && 
+                      isValidImageType() && 
+                      isValidFileSize(10 * 1024 * 1024); // 10MB max
+    }
+    
+    // 3D Models - admin upload only
+    match /models/{allPaths=**} {
+      allow write: if isAdmin() && 
+                      isValid3DModelType() && 
+                      isValidFileSize(50 * 1024 * 1024); // 50MB max
+    }
+    
+    // PDFs - admin upload only
+    match /pdfs/{allPaths=**} {
+      allow write: if isAdmin() && 
+                      isValidPDFType() && 
+                      isValidFileSize(20 * 1024 * 1024); // 20MB max
+    }
+    
+    // Temporary uploads - authenticated users only, auto-delete after 1 hour
+    match /temp/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && 
+                            request.auth.uid == userId &&
+                            isValidFileSize(10 * 1024 * 1024); // 10MB max
+    }
+    
+    // User uploads (for contact forms, etc.) - authenticated users only
+    match /uploads/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                      request.auth.uid == userId &&
+                      isValidFileSize(5 * 1024 * 1024); // 5MB max
+    }
+    
+    // Admin-only areas
+    match /admin/{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+    
+    // Backups - admin only
+    match /backups/{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

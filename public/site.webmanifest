@@ -1,0 +1,53 @@
+{
+  "name": "IAME Series Perú",
+  "short_name": "IAME Perú",
+  "description": "Serie de karting profesional más importante del Perú",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0033A0",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "es-PE",
+  "categories": ["sports", "racing", "karting"],
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Eventos",
+      "short_name": "Eventos",
+      "description": "Ver calendario de eventos",
+      "url": "/eventos",
+      "icons": [{ "src": "/icons/events-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Noticias",
+      "short_name": "Noticias",
+      "description": "Últimas noticias del karting",
+      "url": "/noticias",
+      "icons": [{ "src": "/icons/news-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Pilotos",
+      "short_name": "Pilotos",
+      "description": "Directorio de pilotos y equipos",
+      "url": "/pilotos-y-equipos",
+      "icons": [{ "src": "/icons/pilots-96x96.png", "sizes": "96x96" }]
+    }
+  ]
+}

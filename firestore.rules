@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && 
+             request.auth.token.email in [
+               'admin@iameseriesperu.com',
+               // Add more admin emails as needed
+             ];
+    }
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Events collection - public read, admin write
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // News collection - public read, admin write
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Products collection - public read, admin write
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Pilots collection - public read, admin write
+    match /pilots/{pilotId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Teams collection - public read, admin write
+    match /teams/{teamId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Tracks collection - public read, admin write
+    match /tracks/{trackId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Gallery collection - public read, admin write
+    match /gallery/{galleryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // Contact submissions - write only for authenticated users, read for admins
+    match /contacts/{contactId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() || true; // Allow anonymous contact submissions
+      allow update, delete: if isAdmin();
+    }
+    
+    // Admin-only collections
+    match /admin/{document} {
+      allow read, write: if isAdmin();
+    }
+    
+    // Analytics and logs - admin only
+    match /analytics/{document} {
+      allow read, write: if isAdmin();
+    }
+    
+    // User sessions and temporary data
+    match /sessions/{sessionId} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}

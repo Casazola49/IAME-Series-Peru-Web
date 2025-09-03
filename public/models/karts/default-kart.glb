@@ -1,0 +1,3 @@
+# This is a placeholder for the 3D kart model
+# In a real implementation, this would be a binary .glb file
+# For testing purposes, we'll create a fallback in the component
